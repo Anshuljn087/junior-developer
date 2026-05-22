@@ -1,0 +1,80 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python env files
+.env
+
+# =========================
+# FastAPI / Logs
+# =========================
+*.log
+
+# =========================
+# VSCode
+# =========================
+.vscode/
+
+# =========================
+# macOS
+# =========================
+.DS_Store
+
+# =========================
+# Node.js
+# =========================
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Package managers
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# =========================
+# Build outputs
+# =========================
+dist/
+build/
+
+# =========================
+# Coverage
+# =========================
+coverage/
+
+# =========================
+# Repositories folder
+# Cloned repositories should not be committed
+# =========================
+app/api/repositories/
+
+# =========================
+# Tree-sitter build artifacts
+# =========================
+build/
+*.wasm
+
+# =========================
+# OS generated
+# =========================
+Thumbs.db
