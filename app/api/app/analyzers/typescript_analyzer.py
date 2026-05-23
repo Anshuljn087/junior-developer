@@ -133,6 +133,97 @@ def extract_function(node, code):
     return function_entry
 
 
+
+# =========================================
+# EXTRACT EXPORT
+# =========================================
+
+def extract_export(node, code):
+
+    export_entry = {
+        "name": None,
+        "type": None
+    }
+    
+    print("\nFOUND EXPORT")
+
+
+    for child in node.children:
+        print(
+                child.type,
+                    "=>",
+                    get_node_text(
+                        child,
+                        code
+                    )
+                )
+
+        # ================================
+        # EXPORT CLASS
+        # ================================
+
+        if child.type == "class_declaration":
+
+            export_entry["type"] = "class"
+
+
+            for class_child in child.children:
+
+                if class_child.type == "type_identifier":
+
+                    export_entry["name"] = (
+                        get_node_text(
+                            class_child,
+                            code
+                        )
+                    )
+
+
+        # ================================
+        # EXPORT FUNCTION
+        # ================================
+
+        elif child.type == "function_declaration":
+
+            export_entry["type"] = "function"
+
+
+            for function_child in child.children:
+
+                if function_child.type == "identifier":
+
+                    export_entry["name"] = (
+                        get_node_text(
+                            function_child,
+                            code
+                        )
+                    )
+        # ================================
+        # EXPORT CONST / LET
+        # ================================
+
+        elif child.type == "lexical_declaration":
+
+            export_entry["type"] = "variable"
+
+
+            for lexical_child in child.children:
+
+                if lexical_child.type == "variable_declarator":
+
+                    for variable_child in lexical_child.children:
+
+                        if variable_child.type == "identifier":
+
+                            export_entry["name"] = (
+                                get_node_text(
+                                    variable_child,
+                                    code
+                                )
+                            )
+
+
+    return export_entry
 # =========================================
 # MAIN TRAVERSAL
 # =========================================
@@ -142,7 +233,7 @@ def traverse(node, code, result):
 
     # IMPORTS
     if node.type == "import_statement":
-
+        print(f"Import found: {node}")
         result["imports"].append(
             extract_import(
                 node,
@@ -153,7 +244,7 @@ def traverse(node, code, result):
 
     # CLASSES
     elif node.type == "class_declaration":
-
+        print(f"Class found: {node}")
         result["classes"].append(
             extract_class(
                 node,
@@ -164,13 +255,27 @@ def traverse(node, code, result):
 
     # FUNCTIONS
     elif node.type == "function_declaration":
-
+        print(f"Function found: {node}")
         result["functions"].append(
             extract_function(
                 node,
                 code
             )
         )
+        
+    # EXPORTS
+    elif node.type == "export_statement":
+
+        export_data = extract_export(
+            node,
+            code
+        )
+        print(f"Export found: {export_data}")
+        if export_data["name"]:
+
+            result["exports"].append(
+                export_data
+            )
 
 
     # RECURSION
@@ -194,7 +299,8 @@ def analyze_typescript(code: str):
     result = {
         "imports": [],
         "classes": [],
-        "functions": []
+        "functions": [],
+        "exports": []
     }
 
     traverse(

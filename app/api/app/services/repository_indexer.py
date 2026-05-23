@@ -2,6 +2,18 @@ from pathlib import Path
 from app.analyzers.typescript_analyzer import (
     analyze_typescript
 )
+from app.services.relationship_builder import (
+    build_relationships
+)
+from app.services.graph_builder import (
+    build_graph
+)
+from app.analyzers.usage_extractor import (
+    analyze_usage
+)
+from app.services.symbol_resolver import (
+    resolve_symbols
+)
 
 def find_typescript_files(repo_path: str):
 
@@ -55,13 +67,41 @@ def index_repository(repo_path: str):
             analysis = analyze_typescript(
                 code
             )
+            
+            calls = analyze_usage(
+                code
+            )
+            
+            analysis["calls"] = calls
 
             repository_index["files"].append({
-
                 "path": file_path,
-
                 "analysis": analysis
             })
+            
+            relationships = build_relationships(
+                repository_index,
+                repo_path
+            )
+
+            repository_index["relationships"] = (
+                relationships
+            )
+            
+            graph = build_graph(
+                repository_index
+            )
+
+            repository_index["graph"] = graph
+            
+            resolved_calls = resolve_symbols(
+                repository_index
+            )
+
+            repository_index[
+                "resolved_calls"
+            ] = resolved_calls
+            
 
 
         except Exception as e:
